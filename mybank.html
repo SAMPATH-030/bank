@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Bank | Glassmorphism Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Ambient background blobs for glass effect */
+        body::before {
+            content: "";
+            position: absolute;
+            top: -10%;
+            right: -10%;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(80px);
+        }
+
+        body::after {
+            content: "";
+            position: absolute;
+            bottom: -5%;
+            left: -5%;
+            width: 35vw;
+            height: 35vw;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.2) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(80px);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-dark {
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        input, textarea {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border-color: rgba(99, 102, 241, 0.5) !important;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .nav-btn.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-left: 4px solid #818cf8;
+            color: #818cf8;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="glass rounded-3xl p-6 mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-indigo-500 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <i class="fas fa-university text-2xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">Apex Bank</h1>
+                    <p class="text-xs text-indigo-300 uppercase tracking-widest font-semibold">Financial Core System</p>
+                </div>
+            </div>
+            <div id="clock" class="text-sm font-mono bg-white/5 px-4 py-2 rounded-full border border-white/10"></div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            
+            <!-- Sidebar Navigation -->
+            <aside class="lg:col-span-1">
+                <div class="glass rounded-3xl p-4 sticky top-8 space-y-2">
+                    <button onclick="switchTab('dashboard')" class="nav-btn w-full text-left px-5 py-4 rounded-2xl flex items-center gap-4 transition-all hover:bg-white/10 active" id="btn-dashboard">
+                        <i class="fas fa-th-large"></i> <span>Dashboard</span>
+                    </button>
+                    <button onclick="switchTab('customer')" class="nav-btn w-full text-left px-5 py-4 rounded-2xl flex items-center gap-4 transition-all hover:bg-white/10 text-gray-400" id="btn-customer">
+                        <i class="fas fa-user-plus"></i> <span>Registration</span>
+                    </button>
+                    <button onclick="switchTab('account')" class="nav-btn w-full text-left px-5 py-4 rounded-2xl flex items-center gap-4 transition-all hover:bg-white/10 text-gray-400" id="btn-account">
+                        <i class="fas fa-piggy-bank"></i> <span>Open Account</span>
+                    </button>
+                    <button onclick="switchTab('banking')" class="nav-btn w-full text-left px-5 py-4 rounded-2xl flex items-center gap-4 transition-all hover:bg-white/10 text-gray-400" id="btn-banking">
+                        <i class="fas fa-exchange-alt"></i> <span>Banking Ops</span>
+                    </button>
+                    <button onclick="switchTab('history')" class="nav-btn w-full text-left px-5 py-4 rounded-2xl flex items-center gap-4 transition-all hover:bg-white/10 text-gray-400" id="btn-history">
+                        <i class="fas fa-list-ul"></i> <span>Transactions</span>
+                    </button>
+                    <button onclick="switchTab('settings')" class="nav-btn w-full text-left px-5 py-4 rounded-2xl flex items-center gap-4 transition-all hover:bg-white/10 text-gray-400" id="btn-settings">
+                        <i class="fas fa-sliders-h"></i> <span>Management</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="lg:col-span-3 space-y-6">
+
+                <!-- Global Notification -->
+                <div id="notification" class="hidden transform transition-all p-5 rounded-2xl text-center font-medium shadow-2xl backdrop-blur-xl"></div>
+
+                <!-- DASHBOARD TAB -->
+                <section id="dashboard" class="tab-content active space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="glass p-6 rounded-3xl relative overflow-hidden group">
+                            <div class="absolute -right-4 -top-4 w-24 h-24 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all"></div>
+                            <p class="text-xs text-indigo-300 uppercase font-bold mb-1">Total Customers</p>
+                            <h3 class="text-4xl font-bold" id="stat-customers">0</h3>
+                        </div>
+                        <div class="glass p-6 rounded-3xl relative overflow-hidden group">
+                            <div class="absolute -right-4 -top-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all"></div>
+                            <p class="text-xs text-emerald-300 uppercase font-bold mb-1">Active Accounts</p>
+                            <h3 class="text-4xl font-bold" id="stat-accounts">0</h3>
+                        </div>
+                        <div class="glass p-6 rounded-3xl relative overflow-hidden group">
+                            <div class="absolute -right-4 -top-4 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all"></div>
+                            <p class="text-xs text-amber-300 uppercase font-bold mb-1">Total Assets</p>
+                            <h3 class="text-4xl font-bold" id="stat-balance">$0.00</h3>
+                        </div>
+                    </div>
+
+                    <div class="glass rounded-3xl p-8">
+                        <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+                            <i class="fas fa-search text-indigo-400"></i> Quick Inquiry
+                        </h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <input type="number" id="inquiry-acc" placeholder="Account Number" class="px-5 py-3 rounded-2xl outline-none">
+                            <input type="password" id="inquiry-pin" placeholder="PIN" class="px-5 py-3 rounded-2xl outline-none">
+                            <button onclick="handleInquiry()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl transition-all active:scale-95 shadow-lg shadow-indigo-600/20">
+                                Verify Account
+                            </button>
+                        </div>
+                        <div id="inquiry-result" class="mt-8 hidden animate-fadeIn">
+                            <!-- Dynamic Injection -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CUSTOMER REGISTRATION -->
+                <section id="customer" class="tab-content space-y-6">
+                    <div class="glass rounded-3xl p-8">
+                        <h2 class="text-2xl font-bold mb-8">Customer Onboarding</h2>
+                        <form onsubmit="handleCreateCustomer(event)" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-gray-400 uppercase ml-2">Full Name</label>
+                                <input type="text" id="cust-name" required class="w-full px-5 py-3 rounded-2xl outline-none" placeholder="John Doe">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-gray-400 uppercase ml-2">Father's Name</label>
+                                <input type="text" id="cust-father" required class="w-full px-5 py-3 rounded-2xl outline-none" placeholder="Richard Doe">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-gray-400 uppercase ml-2">Phone</label>
+                                <input type="tel" id="cust-phone" required class="w-full px-5 py-3 rounded-2xl outline-none">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-gray-400 uppercase ml-2">Email</label>
+                                <input type="email" id="cust-email" required class="w-full px-5 py-3 rounded-2xl outline-none">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-gray-400 uppercase ml-2">Aadhar / Tax ID</label>
+                                <input type="text" id="cust-aadhar" required class="w-full px-5 py-3 rounded-2xl outline-none">
+                            </div>
+                            <div class="space-y-2 md:col-span-2">
+                                <label class="text-xs font-bold text-gray-400 uppercase ml-2">Residential Address</label>
+                                <textarea id="cust-address" required class="w-full px-5 py-3 rounded-2xl outline-none h-24 resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="md:col-span-2 bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-bold py-4 rounded-2xl hover:opacity-90 transition shadow-xl active:scale-95">
+                                Complete Registration
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- OPEN ACCOUNT -->
+                <section id="account" class="tab-content space-y-6">
+                    <div class="glass rounded-3xl p-8 max-w-2xl mx-auto">
+                        <h2 class="text-2xl font-bold mb-2">Create New Account</h2>
+                        <p class="text-gray-400 text-sm mb-8">Initialize a new savings or current vault for a registered customer.</p>
+                        
+                        <form onsubmit="handleCreateAccount(event)" class="space-y-6">
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-gray-400 uppercase ml-2">Customer ID</label>
+                                <input type="number" id="acc-cust-id" required class="w-full px-5 py-3 rounded-2xl outline-none" placeholder="Enter 4-digit ID">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-gray-400 uppercase ml-2">Security PIN</label>
+                                <input type="password" id="acc-pin" required maxlength="10" class="w-full px-5 py-3 rounded-2xl outline-none" placeholder="Set transaction PIN">
+                            </div>
+                            <button type="submit" class="w-full bg-white text-indigo-900 font-bold py-4 rounded-2xl hover:bg-gray-100 transition shadow-xl active:scale-95">
+                                Generate Account Number
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- BANKING OPS -->
+                <section id="banking" class="tab-content space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="glass rounded-3xl p-8">
+                            <h3 class="text-xl font-bold mb-6 flex items-center gap-2"><i class="fas fa-wallet text-emerald-400"></i> Cash Terminal</h3>
+                            <div class="space-y-4">
+                                <input type="number" id="bank-acc" placeholder="Account Number" class="w-full px-5 py-3 rounded-2xl outline-none">
+                                <input type="password" id="bank-pin" placeholder="PIN" class="w-full px-5 py-3 rounded-2xl outline-none">
+                                <input type="number" id="bank-amount" placeholder="Amount" step="0.01" class="w-full px-5 py-3 rounded-2xl outline-none">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <button onclick="handleTransaction('Deposit')" class="bg-emerald-600/20 text-emerald-400 border border-emerald-600/30 py-3 rounded-2xl font-bold hover:bg-emerald-600 hover:text-white transition">Deposit</button>
+                                    <button onclick="handleTransaction('Withdraw')" class="bg-rose-600/20 text-rose-400 border border-rose-600/30 py-3 rounded-2xl font-bold hover:bg-rose-600 hover:text-white transition">Withdraw</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass rounded-3xl p-8">
+                            <h3 class="text-xl font-bold mb-6 flex items-center gap-2"><i class="fas fa-paper-plane text-blue-400"></i> Direct Transfer</h3>
+                            <div class="space-y-4">
+                                <input type="number" id="trans-from" placeholder="From Account" class="w-full px-5 py-3 rounded-2xl outline-none">
+                                <input type="password" id="trans-pin" placeholder="Security PIN" class="w-full px-5 py-3 rounded-2xl outline-none">
+                                <input type="number" id="trans-to" placeholder="Recipient Account" class="w-full px-5 py-3 rounded-2xl outline-none">
+                                <input type="number" id="trans-amount" placeholder="Amount" step="0.01" class="w-full px-5 py-3 rounded-2xl outline-none">
+                                <button onclick="handleTransfer()" class="w-full bg-blue-600 text-white py-3 rounded-2xl font-bold shadow-lg shadow-blue-600/20 hover:bg-blue-500 transition">Execute Transfer</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- HISTORY -->
+                <section id="history" class="tab-content space-y-6">
+                    <div class="glass rounded-3xl p-8">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                            <h2 class="text-2xl font-bold">Audit Logs</h2>
+                            <button onclick="clearLogs()" class="text-xs font-bold text-rose-400 uppercase tracking-widest hover:text-rose-300">
+                                Purge History
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left">
+                                <thead>
+                                    <tr class="text-gray-400 text-xs uppercase tracking-widest border-b border-white/10">
+                                        <th class="px-4 py-4">Timestamp</th>
+                                        <th class="px-4 py-4">Account</th>
+                                        <th class="px-4 py-4">Operation</th>
+                                        <th class="px-4 py-4 text-right">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transaction-table-body" class="divide-y divide-white/5">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SETTINGS -->
+                <section id="settings" class="tab-content space-y-6">
+                    <div class="glass rounded-3xl p-8">
+                        <h2 class="text-2xl font-bold mb-8">Management Center</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="glass-dark p-6 rounded-2xl space-y-4">
+                                <h4 class="font-bold text-indigo-400 flex items-center gap-2"><i class="fas fa-key"></i> Credential Reset</h4>
+                                <input type="number" id="update-pin-acc" placeholder="Account Number" class="w-full px-5 py-3 rounded-2xl outline-none">
+                                <input type="password" id="update-pin-new" placeholder="New Security PIN" class="w-full px-5 py-3 rounded-2xl outline-none">
+                                <button onclick="handleUpdatePin()" class="w-full bg-white/10 border border-white/20 py-2 rounded-2xl font-bold hover:bg-white/20 transition">Update Access</button>
+                            </div>
+                            <div class="glass-dark p-6 rounded-2xl space-y-4 border-rose-500/20">
+                                <h4 class="font-bold text-rose-400 flex items-center gap-2"><i class="fas fa-ban"></i> Account Closure</h4>
+                                <input type="number" id="close-acc" placeholder="Account Number" class="w-full px-5 py-3 rounded-2xl outline-none">
+                                <input type="password" id="close-pin" placeholder="Security PIN" class="w-full px-5 py-3 rounded-2xl outline-none">
+                                <button onclick="handleCloseAccount()" class="w-full bg-rose-600 text-white py-2 rounded-2xl font-bold hover:bg-rose-500 transition">Deactivate Now</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center p-8">
+                        <button onclick="resetSystem()" class="text-xs text-gray-500 hover:text-white transition-all uppercase tracking-[0.2em]">
+                            Wipe Local Database
+                        </button>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Data Persistence Logic
+        let customers = JSON.parse(localStorage.getItem('glass_bank_customers')) || [];
+        let accounts = JSON.parse(localStorage.getItem('glass_bank_accounts')) || [];
+        let transactions = JSON.parse(localStorage.getItem('glass_bank_transactions')) || [];
+
+        function saveData() {
+            localStorage.setItem('glass_bank_customers', JSON.stringify(customers));
+            localStorage.setItem('glass_bank_accounts', JSON.stringify(accounts));
+            localStorage.setItem('glass_bank_transactions', JSON.stringify(transactions));
+            updateDashboardStats();
+        }
+
+        // UI Helpers
+        function generateId(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+        function notify(msg, type = 'success') {
+            const el = document.getElementById('notification');
+            el.innerText = msg;
+            el.className = `fixed bottom-8 left-1/2 -translate-x-1/2 z-50 p-5 rounded-2xl text-center font-bold shadow-2xl backdrop-blur-2xl transition-all duration-500 opacity-100 translate-y-0 ${
+                type === 'success' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+            }`;
+            el.classList.remove('hidden');
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-4');
+                setTimeout(() => el.classList.add('hidden'), 500);
+            }, 4000);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('active', 'text-indigo-400');
+                b.classList.add('text-gray-400');
+            });
+
+            document.getElementById(tabId).classList.add('active');
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.add('active');
+            activeBtn.classList.remove('text-gray-400');
+        }
+
+        function updateDashboardStats() {
+            document.getElementById('stat-customers').innerText = customers.length;
+            document.getElementById('stat-accounts').innerText = accounts.filter(a => a.isActive).length;
+            const total = accounts.reduce((acc, curr) => acc + (curr.isActive ? curr.balance : 0), 0);
+            document.getElementById('stat-balance').innerText = `$${total.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            renderTransactions();
+        }
+
+        // Functional Handlers
+        function handleCreateCustomer(e) {
+            e.preventDefault();
+            const customer = {
+                customerId: generateId(1000, 9999),
+                name: document.getElementById('cust-name').value,
+                fatherName: document.getElementById('cust-father').value,
+                phone: document.getElementById('cust-phone').value,
+                email: document.getElementById('cust-email').value,
+                aadhar: document.getElementById('cust-aadhar').value,
+                address: document.getElementById('cust-address').value
+            };
+            customers.push(customer);
+            saveData();
+            notify(`Customer Created! ID: ${customer.customerId}`);
+            e.target.reset();
+        }
+
+        function handleCreateAccount(e) {
+            e.preventDefault();
+            const custId = parseInt(document.getElementById('acc-cust-id').value);
+            const pin = document.getElementById('acc-pin').value;
+            if (!customers.find(c => c.customerId === custId)) return notify("Customer ID not found.", "error");
+
+            const account = {
+                accountNumber: generateId(100000, 999999),
+                customerId: custId,
+                pin: pin,
+                balance: 0.0,
+                isActive: true
+            };
+            accounts.push(account);
+            saveData();
+            notify(`Vault Activated! No: ${account.accountNumber}`);
+            e.target.reset();
+        }
+
+        function handleInquiry() {
+            const accNo = parseInt(document.getElementById('inquiry-acc').value);
+            const pin = document.getElementById('inquiry-pin').value;
+            const resDiv = document.getElementById('inquiry-result');
+            const acc = accounts.find(a => a.accountNumber === accNo && a.pin === pin && a.isActive);
+
+            if (!acc) {
+                notify("Credentials rejected.", "error");
+                resDiv.classList.add('hidden');
+                return;
+            }
+
+            const cust = customers.find(c => c.customerId === acc.customerId);
+            resDiv.innerHTML = `
+                <div class="glass-dark p-8 rounded-3xl border-indigo-500/20 space-y-6">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Account Holder</p>
+                            <h4 class="text-2xl font-bold">${cust.name}</h4>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Current Balance</p>
+                            <h4 class="text-3xl font-bold text-emerald-400">$${acc.balance.toLocaleString()}</h4>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6 border-t border-white/5">
+                        <div><p class="text-[10px] text-gray-500">Cust ID</p><p class="font-bold">${cust.customerId}</p></div>
+                        <div><p class="text-[10px] text-gray-500">Contact</p><p class="font-bold">${cust.phone}</p></div>
+                        <div><p class="text-[10px] text-gray-500">Aadhar</p><p class="font-bold">${cust.aadhar}</p></div>
+                        <div><p class="text-[10px] text-gray-500">Status</p><p class="text-emerald-500 font-black">VALID</p></div>
+                    </div>
+                </div>
+            `;
+            resDiv.classList.remove('hidden');
+        }
+
+        function handleTransaction(type) {
+            const accNo = parseInt(document.getElementById('bank-acc').value);
+            const pin = document.getElementById('bank-pin').value;
+            const amount = parseFloat(document.getElementById('bank-amount').value);
+
+            if (isNaN(amount) || amount <= 0) return notify("Enter valid amount", "error");
+            const acc = accounts.find(a => a.accountNumber === accNo && a.pin === pin && a.isActive);
+            if (!acc) return notify("Auth failed", "error");
+
+            if (type === 'Withdraw' && acc.balance < amount) return notify("Insufficient assets", "error");
+            acc.balance = (type === 'Deposit') ? acc.balance + amount : acc.balance - amount;
+            
+            logTransaction(accNo, type, amount);
+            saveData();
+            notify(`${type} Processed. Current: $${acc.balance.toFixed(2)}`);
+            document.getElementById('bank-amount').value = '';
+        }
+
+        function handleTransfer() {
+            const fromNo = parseInt(document.getElementById('trans-from').value);
+            const fromPin = document.getElementById('trans-pin').value;
+            const toNo = parseInt(document.getElementById('trans-to').value);
+            const amount = parseFloat(document.getElementById('trans-amount').value);
+
+            const fromAcc = accounts.find(a => a.accountNumber === fromNo && a.pin === fromPin && a.isActive);
+            const toAcc = accounts.find(a => a.accountNumber === toNo && a.isActive);
+
+            if (!fromAcc || !toAcc || fromAcc.balance < amount) return notify("Transaction blocked.", "error");
+
+            fromAcc.balance -= amount;
+            toAcc.balance += amount;
+            logTransaction(fromNo, "Transfer Out", amount);
+            logTransaction(toNo, "Transfer In", amount);
+            saveData();
+            notify(`Transferred $${amount} to ${toNo}`);
+            document.getElementById('trans-amount').value = '';
+        }
+
+        function handleUpdatePin() {
+            const accNo = parseInt(document.getElementById('update-pin-acc').value);
+            const newPin = document.getElementById('update-pin-new').value;
+            const acc = accounts.find(a => a.accountNumber === accNo);
+            if (acc) {
+                acc.pin = newPin;
+                saveData();
+                notify("Security PIN updated");
+            }
+        }
+
+        function handleCloseAccount() {
+            const accNo = parseInt(document.getElementById('close-acc').value);
+            const pin = document.getElementById('close-pin').value;
+            const idx = accounts.findIndex(a => a.accountNumber === accNo && a.pin === pin);
+            if (idx !== -1) {
+                accounts[idx].isActive = false;
+                saveData();
+                notify("Vault closed permanently");
+            }
+        }
+
+        function logTransaction(accNo, type, amount) {
+            transactions.unshift({
+                timestamp: new Date().toLocaleString(),
+                accountNumber: accNo,
+                type: type,
+                amount: amount
+            });
+            if (transactions.length > 50) transactions.pop();
+        }
+
+        function renderTransactions() {
+            const tbody = document.getElementById('transaction-table-body');
+            tbody.innerHTML = transactions.map(t => `
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="px-4 py-4 text-xs text-gray-500">${t.timestamp}</td>
+                    <td class="px-4 py-4 font-bold">#${t.accountNumber}</td>
+                    <td class="px-4 py-4">
+                        <span class="px-3 py-1 rounded-full text-[10px] font-black tracking-tighter ${
+                            t.type.includes('In') || t.type === 'Deposit' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'
+                        }">${t.type.toUpperCase()}</span>
+                    </td>
+                    <td class="px-4 py-4 text-right font-mono font-bold ${t.type.includes('In') || t.type === 'Deposit' ? 'text-emerald-400' : 'text-rose-400'}">
+                        ${t.type.includes('In') || t.type === 'Deposit' ? '+' : '-'}$${t.amount.toFixed(2)}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function clearLogs() { transactions = []; saveData(); notify("History cleared"); }
+        function resetSystem() { if (confirm("Wipe all data?")) { localStorage.clear(); location.reload(); } }
+
+        window.onload = () => {
+            updateDashboardStats();
+            setInterval(() => {
+                const now = new Date();
+                document.getElementById('clock').innerText = now.toLocaleDateString() + ' | ' + now.toLocaleTimeString();
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
